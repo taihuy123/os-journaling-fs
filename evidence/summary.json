@@ -1,0 +1,15 @@
+{
+  "cases": 20, "block_bytes": 4096, "blocks": 64, "data_start": 20,
+  "host": "Linux", "release": "7.0.0-38-generic", "arch": "x86_64",
+  "language": "C++17", "compiler": "15.2.0", "fault": "_exit(86) after pwrite and fsync",
+  "results": {
+    "direct": {"cuts": 86, "old": 29, "new": 22, "mixed": 19, "invalid": 16, "recovery_cuts": 0, "recovery_failures": 0},
+    "metadata": {"cuts": 165, "old": 59, "new": 83, "mixed": 23, "invalid": 0, "recovery_cuts": 59, "recovery_failures": 0},
+    "full": {"cuts": 212, "old": 86, "new": 126, "mixed": 0, "invalid": 0, "recovery_cuts": 106, "recovery_failures": 0}
+  },
+  "timings": {
+    "direct": {"samples": 180, "median_ms": 1.298773, "p95_ms": 5.593947, "writes_per_suite": 86},
+    "metadata": {"samples": 180, "median_ms": 2.253652, "p95_ms": 8.879274, "writes_per_suite": 165},
+    "full": {"samples": 180, "median_ms": 2.434625, "p95_ms": 10.932621, "writes_per_suite": 212}
+  }
+}

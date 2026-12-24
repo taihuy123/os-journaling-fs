@@ -1,0 +1,16 @@
+PASS  paths and binary data
+PASS  free-space bitmap: 1 free, 0 allocated
+PASS  capacity, reuse and truncate
+PASS  invalid requests leave disk unchanged
+PASS  inode limit
+PASS  refuse to reformat
+PASS  seeded logical reference
+PASS  automatic recovery
+PASS  damaged last redo image
+PASS  invalid commit destination
+PASS  torn commit record
+PASS  directory cycle
+PASS  unclaimed data block
+PASS  image size and superblock
+PASS  real child exit controls
+15 tests passed

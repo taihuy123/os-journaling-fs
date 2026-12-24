@@ -1,6 +1,8 @@
 # Crash-Consistent Journaling File System with Power-Failure Injection
 
 
+[Presentation slides](docs/Presentation.pptx) · [Technical report](docs/Technical_Report.pdf) · [Experiment results](evidence/summary.json)
+
 ## Run the live demo on Ubuntu
 
 Open a terminal in the repository root. Use a Linux machine with g++ 9 or newer and the C++17 standard library. On a minimal Ubuntu installation the compiler is available in the g++ package. No root privileges, raw device access, third-party libraries or network connection are needed to run the project.
@@ -13,7 +15,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic src/main.cpp -o jfs
 
 The five demonstrations show a leak after a direct write, a mixed file with metadata journaling, full journaling before and after commit, and recovery interrupted during replay. The first two are intentional negative controls. The program exits with an error if any outcome differs from the model.
 
-After running the suite below, open **run-01/Demo.html** in any modern browser. Choose a preset or explore the 20 workloads and three policies. Select a transaction write and, where available, a second cut during replay. The HTML contains saved records. The C++ program runs the actual experiments.
+To explore the recorded trials without compiling, download [Demo.html](evidence/Demo.html) and open it locally in a browser. Choose a preset or explore the 20 workloads and three policies. Select a transaction write and, where available, a second cut during replay. The HTML contains saved records. The C++ program runs the actual experiments.
 
 ## Reproduce all results
 
@@ -89,6 +91,8 @@ Run ./jfs trial direct allocate 3 --json and inspect bitmap_at_mount. The field 
 At cut 3, block 20 belongs to /keep. The inode for /work/a still refers to no blocks, so blocks 21 and 22 are allocated without an owner. The checker reports both leaks. The format tag JFS9CPP2 prevents older disk images from being interpreted with reversed bit meanings.
 
 ## Source and evidence
+
+[Run 1](evidence/) and [run 2](evidence/replication/) include test logs, raw traces, per-operation timings and an offline viewer. The [build log](evidence/build.log) records the compiler command and both runs.
 
 | File | Role |
 | --- | --- |

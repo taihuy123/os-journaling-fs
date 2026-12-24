@@ -1,0 +1,9 @@
+Private 256 KiB disk | full journaling | absolute virtual paths
+mkdir create write append cat move rename delete tree check quit
+jfs> 1:log[5] 2:log[6] 3:commit[4] 4:install[2] 5:install[3] 6:clear[4] 
+jfs> 1:log[5] 2:log[6] 3:commit[4] 4:install[2] 5:install[3] 6:clear[4] 
+jfs> 1:log[5] 2:log[6] 3:log[7] 4:commit[4] 5:install[20] 6:install[1] 7:install[2] 8:clear[4] 
+jfs> 1:log[5] 2:log[6] 3:commit[4] 4:install[20] 5:install[2] 6:clear[4] 
+jfs> AB
+jfs> PASS revision 4, 3 inodes
+jfs> 

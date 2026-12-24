@@ -1,0 +1,65 @@
+direct / allocate / cut 3 of 4
+TX #1  direct block 21
+TX #2  direct block 22
+TX #3  direct block 1
+Structure: FAIL allocation mismatch leaked 21 leaked 22
+Metadata: invalid    File tree and bytes: invalid
+/work/a
+before   0 bytes
+target   4196 bytes dfc4a74e 655cdcd9
+observed absent
+
+metadata / overwrite / cut 1 of 6
+TX #1  data block 21
+Structure: PASS 
+Metadata: old    File tree and bytes: mixed
+/work/a
+before   8192 bytes fea63440 23991e58
+target   8192 bytes 5c2f9ff2 a1ea7bc5
+observed 8192 bytes 5c2f9ff2 23991e58
+
+full / overwrite / cut 3 of 8
+TX #1  log block 5 for 21
+TX #2  log block 6 for 22
+TX #3  log block 7 for 2
+Structure: PASS 
+Metadata: old    File tree and bytes: old
+/work/a
+before   8192 bytes fea63440 23991e58
+target   8192 bytes 5c2f9ff2 a1ea7bc5
+observed 8192 bytes fea63440 23991e58
+
+full / overwrite / cut 4 of 8
+TX #1  log block 5 for 21
+TX #2  log block 6 for 22
+TX #3  log block 7 for 2
+TX #4  commit block 4
+RECOVERY #1  replay block 21
+RECOVERY #2  replay block 22
+RECOVERY #3  replay block 2
+RECOVERY #4  clear block 4
+Structure: PASS 
+Metadata: new    File tree and bytes: new
+/work/a
+before   8192 bytes fea63440 23991e58
+target   8192 bytes 5c2f9ff2 a1ea7bc5
+observed 8192 bytes 5c2f9ff2 a1ea7bc5
+
+full / overwrite / cut 4 of 8
+TX #1  log block 5 for 21
+TX #2  log block 6 for 22
+TX #3  log block 7 for 2
+TX #4  commit block 4
+REBOOT 1 #1  replay block 21
+RECOVERY #1  replay block 21
+RECOVERY #2  replay block 22
+RECOVERY #3  replay block 2
+RECOVERY #4  clear block 4
+Structure: PASS 
+Metadata: new    File tree and bytes: new
+/work/a
+before   8192 bytes fea63440 23991e58
+target   8192 bytes 5c2f9ff2 a1ea7bc5
+observed 8192 bytes 5c2f9ff2 a1ea7bc5
+
+All five demo outcomes matched the reference.
