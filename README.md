@@ -1,6 +1,8 @@
 # Crash-Consistent Journaling File System with Power-Failure Injection
 
 
+[![C++ crash recovery](https://github.com/taihuy123/os-journaling-fs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/taihuy123/os-journaling-fs/actions/workflows/ci.yml)
+
 [Presentation slides](docs/Presentation.pptx) · [Technical report](docs/Technical_Report.pdf) · [Experiment results](evidence/summary.json)
 
 ## Run the live demo on Ubuntu
@@ -16,6 +18,12 @@ g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic src/main.cpp -o jfs
 The five demonstrations show a leak after a direct write, a mixed file with metadata journaling, full journaling before and after commit, and recovery interrupted during replay. The first two are intentional negative controls. The program exits with an error if any outcome differs from the model.
 
 To explore the recorded trials without compiling, download [Demo.html](evidence/Demo.html) and open it locally in a browser. Choose a preset or explore the 20 workloads and three policies. Select a transaction write and, where available, a second cut during replay. The HTML contains saved records. The C++ program runs the actual experiments.
+
+## Continuous integration
+
+[GitHub Actions](https://github.com/taihuy123/os-journaling-fs/actions/workflows/ci.yml) builds the simulator on Ubuntu for pushes to `main` and pull requests targeting it. You can also select **Run workflow** on the Actions page.
+
+The job checks five demos, runs 15 tests and compares all 628 crash trials against the recorded results. It collects 540 timing samples without requiring machines to have identical latency. Open a completed run and download the **crash-recovery** artifact within 14 days to inspect the logs, raw data and offline viewer.
 
 ## Reproduce all results
 

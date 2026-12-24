@@ -1,0 +1,63 @@
+name: C++ crash recovery
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recovery:
+    name: Ubuntu · C++17
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Build C++17 simulator
+        run: |
+          g++ --version
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic src/main.cpp -o jfs
+
+      - name: Check five demo scenarios
+        run: ./jfs demo
+
+      - name: Run unit tests, crash trials and benchmarks
+        run: ./jfs reproduce --out run-ci
+
+      - name: Verify recovery and compare against recorded trials
+        run: |
+          grep -Fx '15 tests passed' run-ci/tests.txt
+          test "$(wc -l < run-ci/traces.jsonl)" -eq 628
+          test "$(wc -l < run-ci/timings.csv)" -eq 541
+          jq -e '
+            .cases == 20 and
+            .results.full.mixed == 0 and .results.full.invalid == 0 and
+            .results.direct.invalid > 0 and .results.metadata.mixed > 0 and
+            ([.results[].cuts] | add) == 463 and
+            ([.results[].recovery_cuts] | add) == 165 and
+            all(.results[]; .recovery_failures == 0)
+          ' run-ci/summary.json
+          cmp evidence/cuts.csv run-ci/cuts.csv
+          cmp evidence/traces.jsonl run-ci/traces.jsonl
+          test -s run-ci/Demo.html
+          echo '15 tests passed. All 628 crash trials matched the recorded outcomes and write sequences.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test logs, traces and offline demo
+        if: success() || failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: crash-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-ci/
+          if-no-files-found: warn
+          retention-days: 14
