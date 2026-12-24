@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal Lab • Topic 9</title>
+<style>
+:root{--ink:#102941;--mid:#486278;--teal:#006f67;--ok:#08765d;--amber:#a4470d;--line:#d5e0e5;--paper:#f4f7f9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.45 'Segoe UI',Arial,sans-serif;background:var(--paper)}
+header{background:#0b263d;color:white}
+main,.wrap{width:min(1160px,93%);margin:auto}
+.wrap,.toolbar,.tracehead,.metrics{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.wrap{padding:22px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3.1vw,39px);letter-spacing:-1px;line-height:1.2}
+.tag,label,h3,th{font-size:12px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+.tag{color:#85e4ce;margin-bottom:6px}
+.sub{color:#c5d9e6;font-size:14px}
+button,select{font:inherit;cursor:pointer;color:var(--ink);background:white;border:1px solid #b7c9d3;border-radius:6px;padding:8px 12px}
+button:hover{background:#ecfaf7;border-color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e78d30}
+button:disabled,select:disabled{cursor:default;opacity:.55}
+.toolbar{justify-content:flex-start;gap:8px;margin:17px 0}
+.toolbar button{font-size:14px;padding:6px 12px}
+.toolbar button.chosen{background:var(--ink);color:white}
+.lab{background:white;border:1px solid var(--line);border-radius:10px;padding:20px 25px}
+.controls,.bottom{display:grid;grid-template-columns:1.12fr 1fr 1.3fr 1fr;gap:24px}
+label,h3,th{color:var(--mid);margin:0 0 7px;display:block}
+select,input{width:100%}
+input{accent-color:var(--teal)}
+.stepper{display:flex;gap:6px;align-items:center}
+.stepper button{padding:8px 11px}
+.tracehead{margin:21px 0 9px}
+h2{font-size:20px}
+#loc{font:14px Consolas,monospace;color:var(--mid)}
+#timeline{display:grid;gap:4px;margin-top:10px}
+#timeline button{background:#ebf0f3;color:var(--mid);padding:9px 0;min-width:0;border:0;font-size:14px;font-weight:600}
+#timeline button.past{background:#bee7df;color:#064f43}
+#timeline button.now{background:#ad460b;color:white}
+#timeline button.commit{box-shadow:inset 0 -4px 0 #e6a935}
+.metrics{margin:20px 0 14px;justify-content:flex-start;gap:26px;border-top:1px solid var(--line);padding-top:16px}
+.metrics strong{font-size:23px}
+.metrics div{min-width:17%}
+.metrics h3{margin-bottom:1px}
+.ok{color:var(--ok)}.warn{color:var(--amber)}
+#why{padding:11px 14px;background:#edf7f6;border-left:4px solid var(--teal);font-size:16px}
+#why.warn{border-color:#b5521c;background:#fff3e9}
+.bottom{grid-template-columns:1.35fr 1fr;margin:17px 0;align-items:start}
+section{min-width:0}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th{display:table-cell;text-align:left;font-size:11px}
+td,th{padding:8px;border-bottom:1px solid var(--line)}
+td{font-size:14px;vertical-align:top}
+td:last-child{overflow-wrap:anywhere}
+code,.mono{font:14px/1.5 Consolas,monospace}
+small,footer{display:block;color:var(--mid);font-size:13px;margin-top:12px}
+footer{margin:10px 0 30px}
+#files{max-height:440px;overflow:auto}
+.block{display:inline-block;padding:2px 5px;margin:1px;border-radius:3px;background:#e8eff6}
+.block.new{background:#d0f0e5;color:#005241}
+#raw{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font-size:13px}
+summary{cursor:pointer;color:var(--teal);font-weight:600}
+@media(max-width:830px){.controls{grid-template-columns:1fr 1fr;gap:15px}.bottom{grid-template-columns:1fr}.lab{padding:16px}.metrics{gap:12px}.metrics strong{font-size:19px}.metrics div{min-width:42%}#timeline{gap:2px}#timeline button{font-size:12px}}
+</style>
+<header><div class="wrap"><div><div class="tag">Operating Systems &nbsp; / &nbsp; Topic 9</div><h1>What survives a power cut?</h1></div>
+<div class="sub" id="info">Offline trace explorer</div></div></header>
+<main>
+<nav class="toolbar" aria-label="Guided examples">
+<button data-key="direct,allocate,3,0">1. Leaked blocks</button>
+<button data-key="metadata,overwrite,1,0">2. Mixed bytes</button>
+<button data-key="full,overwrite,3,0">3. Before commit</button>
+<button data-key="full,overwrite,4,0">4. After commit</button>
+<button data-key="full,overwrite,4,1">5. Second crash</button>
+</nav>
+<section class="lab">
+<div class="controls">
+<div><label for="mode">Write policy</label><select id="mode"><option value="direct">Direct writes</option><option value="metadata">Metadata journal</option><option value="full">Full journal</option></select></div>
+<div><label for="case">Workload</label><select id="case"></select></div>
+<div><label for="cut">Power cut after <span id="step"></span></label><div class="stepper"><button id="prev" aria-label="Previous write">−</button><input id="cut" type="range" min="1" value="1"><button id="next" aria-label="Next write">+</button></div></div>
+<div><label for="again">Interrupt recovery</label><select id="again"></select></div>
+</div>
+<div class="tracehead"><h2 id="what">Transaction writes</h2><div id="loc"></div></div>
+<div id="timeline" aria-label="Choose the last durable write"></div>
+<div class="metrics" aria-live="polite">
+<div><h3>Structure</h3><strong id="structure"></strong></div>
+<div><h3>Metadata</h3><strong id="meta"></strong></div>
+<div><h3>Tree and bytes</h3><strong id="result"></strong></div>
+<div><h3>Final recovery</h3><strong id="replay"></strong></div>
+</div>
+<p id="why"></p>
+</section>
+<div class="bottom">
+<section class="lab"><h2>File contents</h2><div id="files"></div><small>Block CRC32 values identify matching chunks. Green marks match the target bytes. The checker compares every path and byte directly.</small></section>
+<section class="lab"><h2>Write trace</h2><div id="events"></div><small>Each numbered write stores 4 KiB and calls fsync. A restart resets the write counter.</small></section>
+</div>
+<details class="lab"><summary>Raw trial record</summary><pre id="raw"></pre></details>
+<footer>This viewer replays recorded experiments. To start a new temporary disk and terminate a real worker, run <code>./jfs demo</code>. The host remains powered on.</footer>
+</main>
+<script>
+const rows=/*DATA*/[];
+const by=id=>document.getElementById(id);
+const label={old:'Old',new:'New',invalid:'Invalid',mixed:'Mixed'};
+const names={allocate:'Allocate 4,196 bytes',overwrite:'Overwrite 2 blocks',append:'Append across blocks',mkdir:'Create directory',create:'Create file',rename:'Rename file',move:'Move file',subtree:'Move subtree',delete:'Delete file',rmdir:'Remove directory',shrink:'Shrink to 5 bytes',truncate:'Truncate to zero',reuse:'Reuse freed blocks',maxfile:'Write 12 blocks',replace12:'Replace 12 blocks',binary:'Append binary data',grow:'Grow to 6 blocks',fragment:'Fragmented append',utf8:'UTF-8 path',boundary:'Append 1 byte'};
+const options=[...new Set(rows.map(r=>r.case))];
+for(let key of options)by('case').add(new Option(names[key]||key,key));
+by('info').textContent=options.length+' workloads / '+rows.length+' recorded trials / offline';
+function content(el,t,cls=''){by(el).textContent=t;by(el).className=cls}
+function node(parent,tag,t='',cls=''){let x=document.createElement(tag);x.textContent=t;x.className=cls;parent.appendChild(x);return x}
+function table(el,heads){let t=node(el,'table'),tr=node(t,'tr');heads.forEach(x=>node(tr,'th',x));return t}
+function logevent(e){return e.phase+'  '+e.block+(e.target===null?'':' for '+e.target)}
+function draw(index,retry=0){
+ let mode=by('mode').value,scenario=by('case').value,group=rows.filter(r=>r.mode===mode&&r.case===scenario);
+ let all=group.find(r=>r.cut===r.total&&!r.recovery_cut).tx_trace;
+ let n=Math.max(1,Math.min(Number(index),all.length)),sel=by('again');
+ by('cut').max=all.length;by('cut').value=n;by('prev').disabled=n===1;by('next').disabled=n===all.length;
+ content('step',n+' / '+all.length);
+ let at=group.filter(r=>r.cut===n);
+ sel.replaceChildren();for(let t of at)sel.add(new Option(t.recovery_cut?'After write '+t.recovery_cut:'No second cut',t.recovery_cut));
+ let r=at.find(r=>r.recovery_cut===Number(retry))||at[0];sel.value=r.recovery_cut;sel.disabled=at.length===1;
+ for(let b of document.querySelectorAll('[data-key]'))b.classList.toggle('chosen',b.dataset.key===[mode,scenario,n,r.recovery_cut].join(','));
+ let timeline=by('timeline');timeline.replaceChildren();
+ timeline.style.gridTemplateColumns='repeat('+Math.min(16,all.length)+',1fr)';
+ for(let e of all){
+  let b=node(timeline,'button',e.n,(e.n===n?'now':e.n<n?'past':'')+(e.phase==='commit'?' commit':''));
+  b.title='Write '+e.n+' / '+logevent(e);b.setAttribute('aria-label',b.title);b.onclick=()=>draw(e.n)
+ }
+ let c=all.find(e=>e.phase==='commit');
+ content('what','Cut after '+all[n-1].phase+' to block '+r.block);
+ content('loc',c?'Commit at write '+c.n:'No commit record');
+ content('structure',r.structural_ok?'Pass':'Fail',r.structural_ok?'ok':'warn');
+ for(let [id,v] of [['meta',r.metadata],['result',r.data]])content(id,label[v],['invalid','mixed'].includes(v)?'warn':'ok');
+ content('replay',r.recovery_trace.length+' writes');
+ let why;
+ if(!r.structural_ok)why='The checker rejected the disk. '+r.error;
+ else if(r.data==='mixed')why='The file contains a mixture of old and new bytes. The structural check alone cannot detect this partial update.';
+ else if(r.recovery_cut)why=r.marker_at_mount?'The first recovery stopped early. Rewriting the same committed block images finishes the transaction.':'The first recovery cleared the marker before the second cut. The next mount needs no writes.';
+ else if(r.committed)why=r.marker_at_mount?'A valid commit record remains on disk. Recovery replays every logged block and clears the record.':'The installation finished before the cut. The cleared marker tells recovery there is no pending work.';
+ else if(mode==='full')why='The commit block is empty. The original home blocks are intact, so recovery ignores the staged images.';
+ else if(mode==='metadata')why=r.data==='new'?'New bytes reached existing blocks before the metadata commit. The old metadata still points to them.':'Metadata still has its old value. Data writes may already have reached their final locations.';
+ else why='Direct writes have no replay step. This cut leaves a complete visible state, but a different cut may fail.';
+ content('why',why,(r.data==='invalid'||r.data==='mixed')?'warn':'');
+ let f=by('files');f.replaceChildren();
+ for(let p of new Set([...Object.keys(r.before),...Object.keys(r.expected)])){
+  if(JSON.stringify(r.before[p])===JSON.stringify(r.expected[p]))continue;
+  let t=table(f,[p,'Bytes','Block CRC32']);
+  for(let [k,title] of [['before','Before'],['expected','Target'],['observed','Recovered']]){
+   let obj=r[k][p],tr=node(t,'tr');node(tr,'td',title);
+   node(tr,'td',obj?.size??'—');
+   let cell=node(tr,'td','','mono');
+   if(!obj)cell.textContent=k==='observed'&&!r.structural_ok?'Rejected':'Absent';
+   else if(obj==='directory')cell.textContent='Directory';
+   else if(!obj.blocks.length)cell.textContent='Empty file';
+   else obj.blocks.forEach((crc,i)=>node(cell,'span',crc,'block'+(crc===r.expected[p]?.blocks?.[i]?' new':'')));
+  }
+ }
+ let ev=by('events');ev.replaceChildren();
+ let t=table(ev,['Stage','No.','Action','Block']);
+ for(let [key,desc] of [['tx_trace','Transaction'],['interrupted_replay','First reboot'],['recovery_trace','Recovery']]){
+  for(let e of r[key]){let tr=node(t,'tr');[desc,e.n,e.phase+(e.target!==null?' for '+e.target:''),e.block].forEach(x=>node(tr,'td',x))}
+ }
+ content('raw',JSON.stringify(r,null,2))
+}
+function choose(key){let [mode,scenario,n,a]=key.split(',');by('case').value=scenario;by('mode').value=mode;draw(n,a)}
+for(let b of document.querySelectorAll('[data-key]'))b.onclick=()=>choose(b.dataset.key);
+for(let name of ['mode','case'])by(name).onchange=()=>draw(1);
+by('cut').oninput=e=>draw(e.target.value);
+by('again').onchange=e=>draw(by('cut').value,e.target.value);
+by('prev').onclick=()=>draw(+by('cut').value-1);by('next').onclick=()=>draw(+by('cut').value+1);
+if(rows.length)choose('direct,allocate,3,0');else content('what','Source template. Open evidence/Demo.html to see the trials.');
+</script>
+</html>

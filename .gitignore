@@ -1,0 +1,11 @@
+/jfs
+/run-*/
+*.img
+*.o
+*.zip
+*.bak
+/evidence/
+*.log
+*.pptx
+*.docx
+*.pdf
